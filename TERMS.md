@@ -1,6 +1,6 @@
 # Terms of use
 
-Version 1.0, 2 December 2026. These terms apply to the use of **Confidential Dividends** (the "Work") by Robin Gregory Lefebvre (the "Author"), published at https://github.com/RobinLefebvreZH/08-confidential-dividends.
+Version 1.0, 2 December 2026. These terms apply to the use of **Confidential Dividends** (the "Work") by Robin Lefebvre (the "Author"), published at https://github.com/RobinLefebvreZH/confidential-dividends.
 
 ## 1. Relation to the licence
 
@@ -15,7 +15,7 @@ Version 1.0, 2 December 2026. These terms apply to the use of **Confidential Div
 
 3.1 Keep the copyright notice, the [LICENSE](LICENSE) file and the [NOTICE](NOTICE) file in every copy and derivative work (Licence, Sections 4(a), 4(c) and 4(d)).
 3.2 Mark every file you modified (Licence, Section 4(b)).
-3.3 Credit the Author visibly: *"Based on Confidential Dividends by Robin Gregory Lefebvre, https://github.com/RobinLefebvreZH/08-confidential-dividends"*.
+3.3 Credit the Author visibly: *"Based on Confidential Dividends by Robin Lefebvre, https://github.com/RobinLefebvreZH/confidential-dividends"*.
 
 ## 4. Prohibited use
 

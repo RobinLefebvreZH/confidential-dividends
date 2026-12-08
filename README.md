@@ -8,7 +8,7 @@ Confidential dividend distribution on tokenised shares with correct Swiss withho
 
 When a Swiss company pays a dividend on tokenised shares in a stablecoin, every holder's gross and net amount becomes public on-chain. The withholding tax does not require that. It is levied on the company, which deducts 35 % and files an aggregate return with the ESTV. This project computes each holder's entitlement on encrypted balances, keeps every amount confidential, and gives each holder a signed statement for the refund.
 
-The design follows the working paper *Confidential Distributions on Tokenised Shares* by Robin Gregory Lefebvre (November 2026), included in [docs/paper/](docs/paper/) as PDF and Word files.
+The design follows the working paper *Confidential Dividends on Tokenised Shares* by Robin Lefebvre, included in [docs/paper/](docs/paper/) as PDF and Word files, with the provisions it cites in full in French. It is an ongoing working paper, updated as regulation and technology evolve.
 
 ## Goal
 
@@ -17,7 +17,7 @@ A working proof of concept on Ethereum Sepolia, then a limited mainnet proof of 
 ## What is in this repository
 
 - `contracts/src/ConfidentialDividend.sol`: one dividend on a confidential share register. For each holder who claims, it computes gross, 35 % withholding tax and net on the encrypted holding, pays the net in a confidential test CHF and keeps every figure encrypted. About 160 lines of own code, not audited.
-- `script/Deploy.s.sol`: Sepolia deployment of the test CHF (the audited CMTAT-Confidential v0.3.0, light variant) and of the dividend contract, on the share register of the [07 pilot](https://github.com/RobinLefebvreZH/07-confidential-share-register).
+- `script/Deploy.s.sol`: Sepolia deployment of the test CHF (the audited CMTAT-Confidential v0.3.0, light variant) and of the dividend contract, on the share register of the [07 pilot](https://github.com/RobinLefebvreZH/confidential-share-register).
 - `app/`: a local interface (Node.js, no framework) for the company and the holders.
 - `src/withholding.js`: the exact arithmetic (BigInt, smallest currency unit) that the contract reproduces, with company-level reconciliation of rounding.
 - `src/statement.js`: signed holder dividend statement, the private equivalent of a bank's dividend voucher (Art. 14 para. 2 VStG).
@@ -48,8 +48,8 @@ docs/                   architecture, legal basis, sources, open questions, pilo
 Requires Node.js 22 or later, git and, for the Sepolia steps, [Foundry](https://getfoundry.sh/).
 
 ```bash
-git clone https://github.com/RobinLefebvreZH/08-confidential-dividends.git
-cd 08-confidential-dividends
+git clone https://github.com/RobinLefebvreZH/confidential-dividends.git
+cd confidential-dividends
 npm ci
 npm run setup:contracts
 npm test
@@ -60,7 +60,7 @@ npm run test:contracts
 
 ### Sepolia deployment
 
-Prerequisite: the share register of the [07 pilot](https://github.com/RobinLefebvreZH/07-confidential-share-register) is deployed, its holders hold shares, and you deploy from its admin account (the company). Fill in `.env` from `.env.example`, then, with the account's key in Foundry's encrypted keystore, never in `.env`:
+Prerequisite: the share register of the [07 pilot](https://github.com/RobinLefebvreZH/confidential-share-register) is deployed, its holders hold shares, and you deploy from its admin account (the company). Fill in `.env` from `.env.example`, then, with the account's key in Foundry's encrypted keystore, never in `.env`:
 
 ```bash
 forge build
@@ -142,4 +142,4 @@ Code and documentation are licensed under the [Apache License 2.0](LICENSE). The
 
 ## Author
 
-Robin Gregory Lefebvre, Zurich. [github.com/RobinLefebvreZH](https://github.com/RobinLefebvreZH)
+Robin Lefebvre, Zurich. [github.com/RobinLefebvreZH](https://github.com/RobinLefebvreZH)

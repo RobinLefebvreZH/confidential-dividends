@@ -4,7 +4,7 @@
 
 | Component | Origin | Role |
 |---|---|---|
-| Share token | CMTAT-Confidential v0.3.0, allowlist variant, deployed by the [07 pilot](https://github.com/RobinLefebvreZH/07-confidential-share-register) | Encrypted holdings, pause (record date), observer per holder |
+| Share token | CMTAT-Confidential v0.3.0, allowlist variant, deployed by the [07 pilot](https://github.com/RobinLefebvreZH/confidential-share-register) | Encrypted holdings, pause (record date), observer per holder |
 | Test CHF | CMTAT-Confidential v0.3.0, light variant, 2 decimals | Confidential payment token (ERC-7984), synthetic, no value |
 | `ConfidentialDividend` | Own code, about 160 lines, not audited | Computes and pays one dividend, keeps the figures encrypted |
 | Zama Protocol on Sepolia | Zama | Encrypted computation, access lists, key management service |
