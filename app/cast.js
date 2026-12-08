@@ -10,11 +10,21 @@ const exec = promisify(execFile);
 const ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
 // The most useful line of cast's error output: Foundry may print warnings (for example about
-// .env) after the actual error, so lines starting with "Warning" are skipped. The RPC URL, which
-// contains an API key, is removed.
-export function castError(stderr, rpcUrl) {
-  const lines = String(stderr || '').split('\n').map((l) => l.trim()).filter(Boolean);
-  const pick = lines.find((l) => /^error/i.test(l)) ?? lines.filter((l) => !/^warning/i.test(l)).pop() ?? 'cast failed';
+// .env) after the actual error, so lines starting with "Warning" are skipped. If stderr holds no
+// error, stdout is searched too, and failing that the exit code, signal or timeout is reported,
+// so that the interface never shows a bare "cast failed". The RPC URL, which contains an API key,
+// is removed from everything returned.
+export function castError(stderr, rpcUrl, { stdout = '', code, signal, killed, timeoutMs } = {}) {
+  const lines = (text) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  const err = lines(stderr);
+  const out = lines(stdout);
+  let pick = err.find((l) => /^error/i.test(l)) ?? out.find((l) => /^error/i.test(l))
+    ?? err.filter((l) => !/^warning/i.test(l)).pop();
+  if (!pick) {
+    if (killed || signal) pick = timeoutMs ? `cast did not finish within ${timeoutMs / 1000} s and was stopped` : `cast was stopped (${signal ?? 'killed'})`;
+    else if (code !== undefined && code !== null) pick = `cast exited with code ${code} without an error message`;
+    else pick = 'cast failed without an error message';
+  }
   return rpcUrl ? pick.split(rpcUrl).join('[rpc]') : pick;
 }
 
@@ -40,7 +50,7 @@ export class Cast {
     try {
       return (await exec(this.#cast, args, { timeout, maxBuffer: 4 * 1024 * 1024 })).stdout;
     } catch (err) {
-      throw new Error(castError(err.stderr, this.#rpcUrl));
+      throw new Error(castError(err.stderr, this.#rpcUrl, { stdout: err.stdout, code: err.code, signal: err.signal, killed: err.killed, timeoutMs: timeout }));
     }
   }
 
@@ -64,6 +74,13 @@ export class Cast {
     return (await this.#run(['call', to, signature, ...args.map(String), '--rpc-url', this.#rpcUrl], 60_000)).trim();
   }
 
+  // EIP-55 checksummed form of an address. Zama's relayer SDK refuses addresses in lower case,
+  // and cast's JSON receipts and some deployment records give them in lower case.
+  async checksum(address) {
+    if (!ADDRESS.test(address)) throw new Error('Invalid address');
+    return (await this.#run(['to-check-sum-address', address], 60_000)).trim();
+  }
+
   async blockNumber() {
     return (await this.#run(['block-number', '--rpc-url', this.#rpcUrl], 60_000)).trim();
   }
@@ -84,7 +101,7 @@ export class Cast {
     const out = await this.#run(['send', '--rpc-url', this.#rpcUrl, ...this.#keystore(account), '--priority-gas-price', priorityFee(), '--json', '--create', bytecode, constructorSig, ...args.map(String)], 300_000);
     const receipt = JSON.parse(out);
     if (receipt.status !== '0x1' || !ADDRESS.test(receipt.contractAddress ?? '')) throw new Error(`Deployment failed: ${receipt.transactionHash}`);
-    return { tx: receipt.transactionHash, address: receipt.contractAddress };
+    return { tx: receipt.transactionHash, address: await this.checksum(receipt.contractAddress) };
   }
 }
 
