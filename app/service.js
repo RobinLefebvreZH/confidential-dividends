@@ -32,12 +32,12 @@ export function rappenOf(value, max = MAX_FUNDING_RAPPEN) {
 }
 
 export class DividendService {
-  #cast; #fhe; #store; #c; #company; #holders; #companyInfo; #chainId; #dps; #previous; #bytecode; #record;
+  #cast; #fhe; #store; #c; #company; #holders; #companyInfo; #chainId; #dps; #previous; #bytecode; #record; #retryDelayMs;
 
   // contracts: { shares, chf, dividend }; company and holders: { name, account, address }
   // previous: addresses of earlier dividend contracts of this pilot (deployments/sepolia.json)
   // dividendBytecode(): compiled ConfidentialDividend; recordDistribution(address, dps): keeps the record
-  constructor({ cast, fhe, store, contracts, company, holders, companyInfo, dividendPerShare, chainId = 11155111, previous = [], dividendBytecode, recordDistribution }) {
+  constructor({ cast, fhe, store, contracts, company, holders, companyInfo, dividendPerShare, chainId = 11155111, previous = [], dividendBytecode, recordDistribution, retryDelayMs = 8000 }) {
     this.#cast = cast;
     this.#fhe = fhe;
     this.#store = store;
@@ -50,6 +50,7 @@ export class DividendService {
     this.#previous = new Set(previous.map((a) => a.toLowerCase()));
     this.#bytecode = dividendBytecode;
     this.#record = recordDistribution;
+    this.#retryDelayMs = retryDelayMs;
   }
 
   #holder(address) {
@@ -108,12 +109,22 @@ export class DividendService {
     const n = rappenOf(amount);
     const { chf, dividend } = this.#c;
     const txs = [];
+    // The contract is appointed operator first, so that a failure leaves nothing half done: pressing
+    // "fund" again repeats only what is missing. The appointment is sent once more after a short
+    // pause if the first attempt fails and the state read again shows it still missing.
+    const isOperator = async () => yes(await this.#cast.call(chf, 'isOperator(address,address)(bool)', [this.#company.address, dividend]));
+    for (let attempt = 1; !(await isOperator()); attempt++) {
+      const until = Math.floor(Date.now() / 1000) + OPERATOR_DAYS * 86400;
+      try {
+        txs.push(await this.#cast.send(this.#company.account, chf, 'setOperator(address,uint48)', [dividend, until]));
+        break;
+      } catch (err) {
+        if (attempt >= 2) throw err;
+        await new Promise((r) => setTimeout(r, this.#retryDelayMs));
+      }
+    }
     const { handle, proof } = await this.#fhe.encrypt64(chf, this.#company.address, n);
     txs.push(await this.#cast.send(this.#company.account, chf, 'mint(address,bytes32,bytes)', [this.#company.address, handle, proof]));
-    if (!yes(await this.#cast.call(chf, 'isOperator(address,address)(bool)', [this.#company.address, dividend]))) {
-      const until = Math.floor(Date.now() / 1000) + OPERATOR_DAYS * 86400;
-      txs.push(await this.#cast.send(this.#company.account, chf, 'setOperator(address,uint48)', [dividend, until]));
-    }
     return { txs };
   }
 

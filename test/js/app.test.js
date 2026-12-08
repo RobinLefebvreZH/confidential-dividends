@@ -67,6 +67,7 @@ class FakeChain {
   }
   async send(account, to, sig, args = []) {
     const from = ACCOUNTS[account];
+    if (sig.startsWith('setOperator') && this.failOperator > 0) { this.failOperator -= 1; throw new Error('cast exited with code 1 without an error message'); }
     this.sent.push({ account, to, sig });
     if (to === CHF && sig.startsWith('mint')) this.chf[args[0]] += BigInt(this.pending);
     else if (to === CHF && sig.startsWith('setOperator')) this.operator = true;
@@ -113,6 +114,7 @@ async function start() {
     companyInfo: { name: 'Pilot company (synthetic)', uid: 'CHE-000.000.000' },
     dividendBytecode: () => '0x6080',
     recordDistribution: (address, dps) => records.push([address, dps]),
+    retryDelayMs: 0,
   });
   const app = createApp({ service });
   const port = await app.listen(0);
@@ -295,4 +297,25 @@ test('the deployment record keeps every distribution', () => {
   assert.equal(d.contracts.dividend, D2);
   assert.deepEqual(d.distributions.map((x) => x.address), [DIVIDEND, D2]);
   assert.deepEqual(previousDividends(loadDeployment(root, {})), [DIVIDEND]);
+});
+
+test('funding appoints the operator before minting and retries a failed appointment once', async () => {
+  const { app, call, chain } = await start();
+  try {
+    chain.failOperator = 1;
+    assert.equal((await call('/api/fund', { amount: '200' })).body.txs.length, 2);
+    assert.deepEqual(chain.sent.filter((t) => t.to === CHF).map((t) => t.sig.split('(')[0]), ['setOperator', 'mint']);
+    assert.equal(chain.operator, true);
+
+    // Two failures in a row: nothing is minted, the error is shown, and "fund" can simply be pressed again.
+    const fresh = await start();
+    try {
+      fresh.chain.failOperator = 2;
+      const r = await fresh.call('/api/fund', { amount: '200' });
+      assert.equal(r.status, 400);
+      assert.match(r.body.error, /without an error message/);
+      assert.equal(fresh.chain.chf[COMPANY] ?? 0n, 0n);
+      assert.equal((await fresh.call('/api/fund', { amount: '200' })).body.txs.length, 2);
+    } finally { await fresh.app.close(); }
+  } finally { await app.close(); }
 });

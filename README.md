@@ -77,7 +77,7 @@ npm run ui
 
 The terminal asks once for each keystore password (company, then holders; Enter reuses the previous one). It reads the addresses from Foundry's broadcast record and keeps them in `deployments/sepolia.json`, checks that the company keystore administers both tokens and is the company of the dividend contract, connects to the Zama relayer on Sepolia, then prints `http://127.0.0.1:8790`. From that page:
 
-1. **fund**: test CHF is minted to the company, amount encrypted on this computer, and the dividend contract becomes operator of that balance for 30 days;
+1. **fund**: the dividend contract becomes operator of the company's test CHF for 30 days, then test CHF is minted to the company, amount encrypted on this computer. If a step fails, press **fund** again: the appointment is only sent if it is missing;
 2. **close the register and open claims**: the share token is paused, which fixes the holdings (record date), then claims open;
 3. **opt in and claim**, for each holder: the holder names the dividend contract as observer of its share balance, then claims. The contract computes gross, tax and net under encryption and pays the net;
 4. **my figures**: the holder alone decrypts its shares, gross, tax, net, amount received and test CHF balance;
