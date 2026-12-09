@@ -69,6 +69,16 @@ forge script script/Deploy.s.sol --rpc-url sepolia --account pilot-admin --broad
 
 About 6 million gas for both contracts. `--slow` sends one transaction at a time, which some smart accounts require. The fee flags keep the transactions affordable on Sepolia; if one stays pending because the base fee rose above them, run the same command with `--resume` and a higher `--with-gas-price`.
 
+The pilot's own deployment:
+
+| Contract | Address |
+|---|---|
+| ConfidentialDividend, first distribution | [0x025d437707f5aCa11614a0ce51F7d1d2B756eeed](https://sepolia.etherscan.io/address/0x025d437707f5aCa11614a0ce51F7d1d2B756eeed#code) |
+| Test CHF, CMTAT-Confidential v0.3.0 | [0x962Cd6BF845633E63A425280158e7f71Aff20171](https://sepolia.etherscan.io/address/0x962Cd6BF845633E63A425280158e7f71Aff20171#code) |
+| Share register, from the 07 pilot | [0x8576b8659F0C7867DF012Bca40a78C0eE3242736](https://sepolia.etherscan.io/address/0x8576b8659F0C7867DF012Bca40a78C0eE3242736#code) |
+
+The source code of every contract above is verified on Etherscan: each link opens the **Contract** tab, where the published source can be read and compared with this repository. Test network only; no personal data is written to these contracts.
+
 ### Local interface
 
 ```bash
@@ -86,7 +96,7 @@ The terminal asks once for each keystore password (company, then holders; Enter 
 7. **close claims for good and reopen the register**: ends the distribution and unpauses the share token;
 8. **start a new distribution**: deploys a new dividend contract (about 1.1 million gas) with the dividend per share you enter, on the same share register and test CHF, and lets it pay from the company's remaining test CHF. Holders opt in and claim again. Every distribution is kept in `deployments/sepolia.json`.
 
-To check a transaction yourself on [sepolia.etherscan.io](https://sepolia.etherscan.io), no key is needed. To verify the contracts' source code there, you need a free Etherscan API key, which you can create at [etherscan.io/apis](https://etherscan.io/apis), then run `forge verify-contract` as described in the [Foundry documentation](https://getfoundry.sh/forge/reference/forge-verify-contract/).
+To check a transaction yourself on [sepolia.etherscan.io](https://sepolia.etherscan.io), no key is needed. To verify the source code of a new deployment there, you need a free Etherscan API key, which you can create at [etherscan.io/apis](https://etherscan.io/apis), then run `forge verify-contract` as described in the [Foundry documentation](https://getfoundry.sh/forge/reference/forge-verify-contract/).
 
 ## Design decisions
 
