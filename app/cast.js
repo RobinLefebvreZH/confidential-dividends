@@ -96,7 +96,7 @@ export class Cast {
     return (await this.#run(['call', to, signature, ...args.map(String), '--rpc-url', this.#rpcUrl], 60_000)).trim();
   }
 
-  // EIP-55 checksummed form of an address. Zama's relayer SDK refuses addresses in lower case,
+  // EIP-55 checksummed form of an address. Zama's SDK refuses addresses in lower case,
   // and cast's JSON receipts and some deployment records give them in lower case.
   async checksum(address) {
     if (!ADDRESS.test(address)) throw new Error('Invalid address');

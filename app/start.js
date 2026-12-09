@@ -69,7 +69,7 @@ for (const account of [companyAccount, ...holderAccounts]) {
 }
 
 const cast = new Cast({ rpcUrl, passwordFiles });
-// Deployment records may hold addresses in lower case; Zama's relayer SDK accepts only the
+// Deployment records may hold addresses in lower case; Zama's SDK accepts only the
 // checksummed form (EIP-55), so every contract address is normalised once here.
 for (const k of Object.keys(contracts)) contracts[k] = await cast.checksum(contracts[k]).catch(() => { throw new Error(`Invalid ${k} address in deployments/sepolia.json: ${contracts[k]}`); });
 const addressOf = async (account) => cast.address(account).catch(() => { throw new Error(`Wrong password for ${account}, or no such keystore (cast wallet list).`); });
